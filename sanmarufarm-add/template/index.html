@@ -69,7 +69,7 @@
 <main id="top">
   <!-- 첫 화면 -->
   <div class="hero" id="hero">
-    {% for p in hero_photos %}<div class="slide{{ ' on' if loop.first }}"><img src="images/{{ p.file }}" alt="{{ p.alt }}"{{ ' loading="lazy"'|safe if not loop.first }}></div>{% endfor %}
+    {% for p in hero_photos %}<div class="slide{{ ' on' if loop.first }}"><img src="images/{{ p.file }}" alt="{{ p.alt }}"{% if p.pos %} style="object-position:{{ p.pos }}"{% endif %}{{ ' loading="lazy"'|safe if not loop.first }}></div>{% endfor %}
 
     <div class="wrap">
       <div class="loc">{{ hero['위치글'] }}</div>
