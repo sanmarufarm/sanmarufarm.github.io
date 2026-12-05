@@ -138,6 +138,8 @@ def main():
         problems.append("'첫화면' 사진이 하나도 없습니다. images 폴더에 있는 사진 이름을 적어 주세요.")
     about = dict(d.get("농원소개") or {})
     about_photo = photo(about.get("사진"), "농원소개")
+    visit = dict(d.get("오시는길") or {})
+    visit_photo = photo(visit.get("사진"), "오시는길")
     diary = []
     for p in d.get("농장일기") or []:
         diary.append({"title": p.get("제목"), "when": p.get("때"), "text": p.get("내용"),
@@ -226,6 +228,7 @@ def main():
         blog=str(d.get("블로그주소") or "").strip(),
         hero=hero, hero_photos=hero_photos, hero_title=lines(hero.get("제목")), first_hero=first_hero,
         about=about, about_photo=about_photo or first_hero, about_title=lines(about.get("제목")),
+        visit_photo=visit_photo or first_hero, visit_alt=str(visit.get("사진설명") or "").strip(),
         crops=crops, groups=groups, on_sale=on_sale, year_round=year_round,
         cur=cur, nxt=nxt, calendar=calendar,
         empty_month=d.get("판매없는달문구", ""), empty_now=lines(d.get("판매없는달안내")),

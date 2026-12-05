@@ -102,7 +102,7 @@
   <!-- 농원소개 -->
   <section class="about" id="about">
     <div class="wrap">
-      <div class="pic rv"><img src="images/{{ about_photo }}" alt="강화도 {{ addr.split()[3] if addr.split()|length > 3 else '' }} 들녘 풍경" loading="lazy"></div>
+      <div class="pic rv"><img src="images/{{ about_photo }}" alt="{{ about.get('사진설명') or ('강화도 ' ~ (addr.split()[3] if addr.split()|length > 3 else '') ~ ' 들녘 풍경') }}" loading="lazy"></div>
       <div class="rv">
         <span class="label">농원소개</span>
         <h2>{{ about_title|join('<br>'|safe) }}</h2>
@@ -187,7 +187,7 @@
           <a class="btn line" href="https://map.kakao.com/?q={{ addr|urlencode }}" target="_blank" rel="noopener">카카오맵</a>
         </div>
       </div>
-      <div class="pic rv"><img src="images/{{ first_hero }}" alt="{{ addr.split()[1:4]|join(' ') }} 들녘" loading="lazy"></div>
+      <div class="pic rv"><img src="images/{{ visit_photo }}" alt="{{ visit_alt or (addr.split()[1:4]|join(' ') ~ ' 들녘') }}" loading="lazy"></div>
     </div>
   </section>
 
@@ -251,7 +251,7 @@
     </div>
     {% if credits %}<details>
       <summary>사진 출처</summary>
-      <div class="credits">{% for c in credits %}{{ c.text }}{% if c.link %} <a href="{{ c.link }}" target="_blank" rel="noopener">원본</a>{% endif %}{{ ' · ' if not loop.last }}{% endfor %}<br>위키미디어 공용(Wikimedia Commons)의 공개 라이선스 사진을 사용했습니다.</div>
+      <div class="credits">{% for c in credits %}{{ c.text }}{% if c.link %} <a href="{{ c.link }}" target="_blank" rel="noopener">원본</a>{% endif %}{{ ' · ' if not loop.last }}{% endfor %}<br>위 사진은 위키미디어 공용(Wikimedia Commons)의 공개 라이선스 사진이며, 그 밖의 사진은 산마루 농원에서 직접 찍었습니다.</div>
     </details>{% endif %}
     <p style="margin:24px 0 0">© <span id="yr">{{ year }}</span> {{ name }}</p>
   </div>
