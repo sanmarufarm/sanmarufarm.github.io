@@ -83,22 +83,6 @@
     <div class="counter" aria-hidden="true"><span id="sNo">01</span><span class="bar"><i id="sBar"></i></span><span>{{ '%02d'|format(hero_photos|length) }}</span></div>
   </div>
 
-  <!-- 이달의 작물 (처음 보이는 내용은 만든 날 기준, 방문한 달에 맞춰 다시 그림) -->
-  <section id="now">
-    <div class="wrap">
-      <div class="head rv">
-        <span class="label">이달의 작물</span>
-        <h2 id="nowTitle">{{ cur }}월, 지금 만나는 강화 농산물</h2>
-        <p>지금 주문하실 수 있는 작물입니다. 그해 날씨와 수확량에 따라 시기가 조금씩 달라질 수 있습니다.</p>
-      </div>
-      <div class="swipe-hint" aria-hidden="true">옆으로 넘겨 보세요</div>
-      <div class="now-grid{{ (' n' ~ on_sale|length) if on_sale and on_sale|length < 4 }}" id="nowGrid">
-        {% for c in on_sale %}<article class="item hz">{{ pic(c.photo, '강화 ' ~ c.name ~ ' - ' ~ name, c.name) }}<h3>{{ c.name }}</h3><div class="when">{{ c.when }}</div><p>{{ c.desc }}</p></article>{% endfor %}
-        {% if not on_sale %}<div class="rest-box" style="grid-column:1/-1;flex:1 0 100%">{{ empty_now|join('<br>'|safe) }}</div>{% endif %}
-      </div>
-    </div>
-  </section>
-
   <!-- 농원소개 -->
   <section class="about" id="about">
     <div class="wrap">
@@ -118,7 +102,8 @@
     <div class="wrap">
       <div class="head rv">
         <span class="label">판매품목</span>
-        <h2>{{ name }}에서 기르는<br class="mo"> 강화 농산물</h2>
+        <h2>{{ name }}이 직접 기르고<br class="mo"> 판매하는 강화 농산물</h2>
+        <p>품목마다 판매 시기가 있습니다. 그해 날씨와 수확량에 따라 조금씩 달라질 수 있으니 전화로 편하게 물어봐 주세요.</p>
       </div>
       {% for g in groups %}
       {% if g.name %}<h3 class="group-title rv">{{ g.name }}</h3>{% endif %}
@@ -288,35 +273,10 @@ const FARM = {{ name|tojson }};
 const TEL = {{ tel_digits|tojson }};
 const SMS_BODY = {{ sms_body|tojson }};
 const SEASONAL = CROPS.filter(function(c){ return !c.all_year; });
-const EMPTY_NOW = {{ empty_now|join('<br>')|tojson }};
 (function(){
   var now = new Date(), cur = now.getMonth() + 1;
   var yr = document.getElementById('yr'); if (yr) yr.textContent = now.getFullYear();
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function card(c){
-    var alt = '강화 ' + esc(c.name) + ' - ' + esc(FARM);
-    var pic = c.photo ? '<div class="pic"><img src="images/' + esc(c.photo) + '" alt="' + alt + '" loading="lazy"></div>'
-      : '<div class="pic noimg" role="img" aria-label="' + alt + '"><span>' + esc(c.name.split('(')[0]) + '</span></div>';
-    return '<article class="item hz">' + pic + '<h3>' + esc(c.name) + '</h3><div class="when">' + esc(c.when) + '</div><p>' + esc(c.desc) + '</p></article>';
-  }
-  function sale(m){ return SEASONAL.filter(function(c){ return c.season.indexOf(m) !== -1; }); }
-  function nextStart(m){
-    for (var i = 1; i <= 12; i++){
-      var mm = (m - 1 + i) % 12 + 1;
-      var s = SEASONAL.filter(function(c){ return c.season[0] === mm && c.season.indexOf(m) === -1; });
-      if (s.length) return mm + '월 ' + s.map(function(c){ return c.name; }).join(', ');
-    }
-    return '';
-  }
-
-  /* 이달의 작물 (방문한 달 기준으로 다시 그림) */
-  var list = sale(cur), nx = nextStart(cur);
-  document.getElementById('nowTitle').textContent = cur + '월, 지금 만나는 강화 농산물';
-  var grid = document.getElementById('nowGrid');
-  grid.className = 'now-grid' + (list.length && list.length < 4 ? ' n' + list.length : '');
-  grid.innerHTML = list.length ? list.map(card).join('')
-    : '<div class="rest-box" style="grid-column:1/-1;flex:1 0 100%">' + EMPTY_NOW + '</div>';
-
   /* 문자 주문 양식 자동 입력 (아이폰/안드로이드) */
   var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var smsHref = 'sms:' + TEL + (ios ? '&' : '?') + 'body=' + encodeURIComponent(SMS_BODY);
