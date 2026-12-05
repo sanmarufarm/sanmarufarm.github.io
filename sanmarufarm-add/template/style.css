@@ -238,7 +238,7 @@ footer .credits a{color:#b7baae}
   .counter{display:none}
 
   /* 가로로 넘겨 보는 목록 */
-  .now-grid,.diary-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 -20px;padding:0 20px 6px;scrollbar-width:none}
+  .now-grid,.diary-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:20px;gap:14px;margin:0 -20px;padding:0 20px 6px;scrollbar-width:none}
   .now-grid::-webkit-scrollbar,.diary-grid::-webkit-scrollbar{display:none}
   .now-grid .item{flex:0 0 72%;scroll-snap-align:start}
   .now-grid.n1 .item{flex-basis:100%}
