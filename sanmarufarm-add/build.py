@@ -5,6 +5,7 @@ GitHub에서는 저장할 때마다 자동으로 실행됩니다.
 """
 import datetime
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -133,7 +134,11 @@ def main():
     hero_photos = []
     for i, p in enumerate(hero.get("사진") or [], 1):
         if photo(p.get("파일"), f"첫화면 사진 {i}번째"):
-            hero_photos.append({"file": p.get("파일"), "alt": p.get("설명", "")})
+            pos = str(p.get("초점") or "").strip()
+            if pos and not re.fullmatch(r"\d{1,3}%\s+\d{1,3}%", pos):
+                notes.append(f"첫화면 사진 {i}번째의 초점 '{pos}'은(는) '50% 60%'처럼 적어야 해서 무시합니다.")
+                pos = ""
+            hero_photos.append({"file": p.get("파일"), "alt": p.get("설명", ""), "pos": pos})
     if not hero_photos:
         problems.append("'첫화면' 사진이 하나도 없습니다. images 폴더에 있는 사진 이름을 적어 주세요.")
     about = dict(d.get("농원소개") or {})
