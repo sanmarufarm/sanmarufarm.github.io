@@ -379,3 +379,16 @@ footer .credits a{color:#b7baae}
   .review{padding:30px 22px 22px}
   .review blockquote{font-size:15px}
 }
+
+/* 품목별 문의하기 · 연락처 저장 */
+.crop .ask{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-size:13px;font-weight:500;text-decoration:none;line-height:1.2;transition:border-color .2s,color .2s}
+.crop .ask svg{width:14px;height:14px;flex-shrink:0}
+.crop .ask:hover{border-color:var(--ink)}
+.crop .ask.wait{color:var(--olive);border-style:dashed}
+.btn.ghost{color:#e9e5da;border-color:rgba(255,255,255,.28);background:transparent}
+.btn.ghost:hover{border-color:#fff;color:#fff}
+.drawer .d-save{grid-column:1/-1}
+@media (max-width:720px){
+  .crop .ask{margin-top:9px;padding:6px 12px;font-size:12.5px}
+  .contact .btns .btn.ghost{flex-basis:100%}
+}
