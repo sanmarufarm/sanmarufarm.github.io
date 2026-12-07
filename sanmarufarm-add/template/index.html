@@ -301,7 +301,8 @@ const SEASONAL = CROPS.filter(function(c){ return !c.all_year; });
     });
   });
 
-  /* 품목별 문의하기: 문자창에 품목 이름을 채워 줌 */
+  /* 품목별 문의하기: 문자창에 품목 이름을 채워 줌 (PC에서는 문자가 안 되니 휴대폰에서만 보임) */
+  if (ios || /Android/i.test(navigator.userAgent)) document.documentElement.classList.add('can-sms');
   function itemBody(name){
     return /문의 품목\s*:/.test(SMS_BODY) ? SMS_BODY.replace(/(문의 품목\s*:)[^\n]*/, '$1 ' + name) : SMS_BODY + '\n- 문의 품목 : ' + name;
   }
