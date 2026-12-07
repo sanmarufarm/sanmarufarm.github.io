@@ -89,42 +89,6 @@ def copy_images():
         shutil.copy(f, dst / f.name)
 
 
-VCF_FILE = "sanmaru-farm.vcf"
-
-
-def write_vcard(ctx, crops):
-    """'연락처 저장' 버튼용 연락처 파일(vCard). 누르면 휴대폰 연락처에 한 번에 저장됩니다."""
-    def esc(s):
-        return str(s).replace("\\", "\\\\").replace(",", "\\,").replace(";", "\\;").replace("\n", "\\n")
-
-    def fold(line):  # 한 줄 75바이트 넘으면 접기 (한글이 잘리지 않게)
-        out, cur = [], ""
-        for ch in line:
-            limit = 75 if not out else 74
-            if len((cur + ch).encode("utf-8")) > limit:
-                out.append(cur)
-                cur = ""
-            cur += ch
-        out.append(cur)
-        return "\r\n ".join(out)
-
-    items = "·".join(dict.fromkeys(c["name"].split("(")[0].strip() for c in crops))
-    note = f"{ctx['addr']}에서 직접 기르고 판매합니다. 품목: {items}. 전화·문자로 편하게 문의 주세요."
-    vname = ctx["vcard_name"]
-    lines_ = [
-        "BEGIN:VCARD", "VERSION:3.0",
-        f"N;CHARSET=UTF-8:{esc(vname)};;;;",
-        f"FN;CHARSET=UTF-8:{esc(vname)}",
-        f"ORG;CHARSET=UTF-8:{esc(ctx['name'])}",
-        f"TEL;TYPE=CELL,VOICE:{ctx['tel']}",
-        f"ADR;TYPE=WORK;CHARSET=UTF-8:;;{esc(ctx['addr'])};;;;대한민국",
-        f"URL:{ctx['url']}",
-        f"NOTE;CHARSET=UTF-8:{esc(note)}",
-        "END:VCARD",
-    ]
-    (OUT / VCF_FILE).write_bytes(("\r\n".join(fold(x) for x in lines_) + "\r\n").encode("utf-8"))
-
-
 def main():
     try:
         data = yaml.safe_load((ROOT / "농원정보.yml").read_text(encoding="utf-8"))
@@ -282,7 +246,6 @@ def main():
         ld_faq=json.dumps(ld_faq, ensure_ascii=False),
         today=now.strftime("%Y-%m-%d"), year=now.year,
         sms_body=str(d.get("문자양식") or "").strip(),
-        vcf_file=VCF_FILE, vcard_name=str(d.get("연락처저장이름") or f"{name}(강화)").strip(),
         reviews=[{"name": str(r.get("이름") or "").strip(), "area": str(r.get("지역") or "").strip(),
                   "item": str(r.get("품목") or "").strip(), "text": str(r.get("내용") or "").strip()}
                  for r in (d.get("고객후기") or []) if isinstance(r, dict) and r.get("내용")],
@@ -308,7 +271,6 @@ def main():
         f'  <url><loc>{url}</loc><lastmod>{ctx["today"]}</lastmod><changefreq>monthly</changefreq></url>\n'
         '</urlset>\n', encoding="utf-8")
     (OUT / ".nojekyll").write_text("")
-    write_vcard(ctx, crops)
     for n in notes:
         print("[참고]", n)
     print(f"완료: 품목 {len(crops)}개(연중 {len(year_round)}개), 이달({cur}월) 판매 {len(on_sale)}개 → _site/")
