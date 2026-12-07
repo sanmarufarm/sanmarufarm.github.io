@@ -148,7 +148,7 @@
           <a class="btn w" href="sms:{{ tel_digits }}?body={{ sms_body|urlencode }}" data-sms>문자 보내기</a>
           <a class="btn ghost" href="{{ vcf_file }}" data-vcf><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 19c.8-3.3 3.4-5 6.5-5s5.7 1.7 6.5 5"/><path d="M19 8v6M16 11h6"/></svg>연락처 저장</a>
         </div>
-        <p class="sms-hint">문자 보내기를 누르면 문의 양식이 자동으로 채워집니다.<br>연락처 저장을 누르면 휴대폰에 ‘{{ vcard_name }}’(으)로 저장됩니다.</p>
+        <p class="sms-hint">문자 보내기를 누르면 문의 양식이 자동으로 채워집니다.<span class="save-hint"><br>연락처 저장을 누르면 번호가 채워진 화면이 열려 바로 저장할 수 있습니다.</span></p>
       </div>
       <div class="col rv" id="bulk">
         <span class="label">대량 주문 · 납품 문의</span>
@@ -274,6 +274,7 @@ const CROPS = {{ crops_js|safe }};
 const FARM = {{ name|tojson }};
 const TEL = {{ tel_digits|tojson }};
 const SMS_BODY = {{ sms_body|tojson }};
+const VCARD_NAME = {{ vcard_name|tojson }};
 const SEASONAL = CROPS.filter(function(c){ return !c.all_year; });
 (function(){
   var now = new Date(), cur = now.getMonth() + 1;
@@ -321,9 +322,29 @@ const SEASONAL = CROPS.filter(function(c){ return !c.all_year; });
     });
   });
 
-  /* 연락처 저장 안내 */
+  /* 연락처 저장
+     - 아이폰: 연락처 카드가 바로 열림 (이름·번호·주소가 채워져 있고 '새로운 연락처 생성'만 누르면 됨)
+     - 안드로이드: 파일 다운로드 대신 전화 앱을 번호가 채워진 상태로 열고, 이름은 복사해 둠
+     - PC: 휴대폰 연락처 저장이 필요 없으므로 숨김 */
+  var android = /Android/i.test(navigator.userAgent);
   document.querySelectorAll('a[data-vcf]').forEach(function(a){
-    a.addEventListener('click', function(){ toast('연락처 화면이 열리면 ‘저장’(또는 ‘새로운 연락처 생성’)을 눌러 주세요.'); });
+    if (ios){
+      a.addEventListener('click', function(){ toast('연락처 화면에서 ‘새로운 연락처 생성’을 누르면 저장됩니다.'); });
+    } else if (android){
+      a.href = 'tel:' + TEL;
+      a.addEventListener('click', function(){
+        copyText(VCARD_NAME).then(function(){
+          toast('전화 앱에서 ‘연락처에 추가’를 누르고, 이름 칸을 길게 눌러 붙여넣기 하세요. (' + VCARD_NAME + ')');
+        }, function(){ toast('전화 앱에서 ‘연락처에 추가’를 누르고 이름을 ' + VCARD_NAME + '(으)로 저장해 주세요.'); });
+      });
+    } else {
+      a.style.display = 'none';
+    }
+  });
+  document.querySelectorAll('.save-hint').forEach(function(e){
+    if (ios) e.innerHTML = '<br>연락처 저장을 누르면 연락처 화면이 열립니다. ‘새로운 연락처 생성’만 누르면 저장돼요.';
+    else if (android) e.innerHTML = '<br>연락처 저장을 누르면 번호가 채워진 전화 앱이 열립니다. ‘연락처에 추가’를 누르고 이름 칸에 붙여넣기 하세요. (이름은 자동으로 복사돼요)';
+    else e.style.display = 'none';
   });
 
   /* 헤더: 스크롤하면 흰 배경 */
