@@ -62,7 +62,6 @@
   <div class="d-contact">
     <a class="btn fill" href="tel:{{ tel_digits }}">전화하기</a>
     <a class="btn line" href="sms:{{ tel_digits }}?body={{ sms_body|urlencode }}" data-sms>문자하기</a>
-    <a class="btn line d-save" href="{{ vcf_file }}" data-vcf><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 19c.8-3.3 3.4-5 6.5-5s5.7 1.7 6.5 5"/><path d="M19 8v6M16 11h6"/></svg>연락처 저장</a>
   </div>
   <p class="d-addr">{{ addr }}</p>
 </div>
@@ -109,7 +108,7 @@
       {% for g in groups %}
       {% if g.name %}<h3 class="group-title rv">{{ g.name }}</h3>{% endif %}
       <div class="crop-grid">
-        {% for c in g['items'] %}<article class="crop hz rv">{{ pic(c.photo, '강화 ' ~ c.name ~ ' - 강화 ' ~ name, c.name) }}<div class="txt"><h3>{{ c.name }}</h3><div class="when">판매 {{ c.when }}</div><p>{{ c.desc }}</p><a class="ask" href="sms:{{ tel_digits }}" data-ask="{{ c.name }}" data-season="{{ c.season|join(',') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>문의하기</span></a></div></article>{% endfor %}
+        {% for c in g['items'] %}<article class="crop hz rv">{{ pic(c.photo, '강화 ' ~ c.name ~ ' - 강화 ' ~ name, c.name) }}<div class="txt"><h3>{{ c.name }}</h3><div class="when">판매 {{ c.when }}</div><p>{{ c.desc }}</p><a class="ask" href="sms:{{ tel_digits }}" data-ask="{{ c.name }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>문의하기</span></a></div></article>{% endfor %}
 
       </div>
       {% endfor %}
@@ -146,9 +145,8 @@
         <div class="btns">
           <a class="btn fill" href="tel:{{ tel_digits }}">전화 걸기</a>
           <a class="btn w" href="sms:{{ tel_digits }}?body={{ sms_body|urlencode }}" data-sms>문자 보내기</a>
-          <a class="btn ghost" href="{{ vcf_file }}" data-vcf><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 19c.8-3.3 3.4-5 6.5-5s5.7 1.7 6.5 5"/><path d="M19 8v6M16 11h6"/></svg>연락처 저장</a>
         </div>
-        <p class="sms-hint">문자 보내기를 누르면 문의 양식이 자동으로 채워집니다.<span class="save-hint"><br>연락처 저장을 누르면 번호가 채워진 화면이 열려 바로 저장할 수 있습니다.</span></p>
+        <p class="sms-hint">문자 보내기를 누르면 문의 양식이 자동으로 채워집니다.</p>
       </div>
       <div class="col rv" id="bulk">
         <span class="label">대량 주문 · 납품 문의</span>
@@ -274,7 +272,6 @@ const CROPS = {{ crops_js|safe }};
 const FARM = {{ name|tojson }};
 const TEL = {{ tel_digits|tojson }};
 const SMS_BODY = {{ sms_body|tojson }};
-const VCARD_NAME = {{ vcard_name|tojson }};
 const SEASONAL = CROPS.filter(function(c){ return !c.all_year; });
 (function(){
   var now = new Date(), cur = now.getMonth() + 1;
@@ -304,47 +301,16 @@ const SEASONAL = CROPS.filter(function(c){ return !c.all_year; });
     });
   });
 
-  /* 품목별 문의하기: 품목 이름을 넣은 문자 양식. 판매 시기가 아니면 '수확되면 연락받기' */
-  function itemBody(name, wait){
-    var b = SMS_BODY;
-    b = /문의 품목\s*:/.test(b) ? b.replace(/(문의 품목\s*:)[^\n]*/, '$1 ' + name) : b + '\n- 문의 품목 : ' + name;
-    if (wait) b = /문의 사항\s*:/.test(b) ? b.replace(/(문의 사항\s*:)[^\n]*/, '$1 수확되면 연락 부탁드립니다.') : b + '\n- 문의 사항 : 수확되면 연락 부탁드립니다.';
-    return b;
+  /* 품목별 문의하기: 문자창에 품목 이름을 채워 줌 */
+  function itemBody(name){
+    return /문의 품목\s*:/.test(SMS_BODY) ? SMS_BODY.replace(/(문의 품목\s*:)[^\n]*/, '$1 ' + name) : SMS_BODY + '\n- 문의 품목 : ' + name;
   }
   document.querySelectorAll('a[data-ask]').forEach(function(a){
-    var months = (a.getAttribute('data-season') || '').split(',').map(Number);
-    var wait = months.indexOf(cur) < 0;
-    var body = itemBody(a.getAttribute('data-ask'), wait);
+    var body = itemBody(a.getAttribute('data-ask'));
     a.href = 'sms:' + TEL + (ios ? '&' : '?') + 'body=' + encodeURIComponent(body);
-    if (wait){ a.classList.add('wait'); a.querySelector('span').textContent = '수확되면 연락받기'; }
     a.addEventListener('click', function(){
       copyText(body).then(function(){ toast('문의 내용이 복사됐어요. 문자창이 비어 있으면 길게 눌러 붙여넣기 하세요.'); }, function(){});
     });
-  });
-
-  /* 연락처 저장
-     - 아이폰: 연락처 카드가 바로 열림 (이름·번호·주소가 채워져 있고 '새로운 연락처 생성'만 누르면 됨)
-     - 안드로이드: 파일 다운로드 대신 전화 앱을 번호가 채워진 상태로 열고, 이름은 복사해 둠
-     - PC: 휴대폰 연락처 저장이 필요 없으므로 숨김 */
-  var android = /Android/i.test(navigator.userAgent);
-  document.querySelectorAll('a[data-vcf]').forEach(function(a){
-    if (ios){
-      a.addEventListener('click', function(){ toast('연락처 화면에서 ‘새로운 연락처 생성’을 누르면 저장됩니다.'); });
-    } else if (android){
-      a.href = 'tel:' + TEL;
-      a.addEventListener('click', function(){
-        copyText(VCARD_NAME).then(function(){
-          toast('전화 앱에서 ‘연락처에 추가’를 누르고, 이름 칸을 길게 눌러 붙여넣기 하세요. (' + VCARD_NAME + ')');
-        }, function(){ toast('전화 앱에서 ‘연락처에 추가’를 누르고 이름을 ' + VCARD_NAME + '(으)로 저장해 주세요.'); });
-      });
-    } else {
-      a.style.display = 'none';
-    }
-  });
-  document.querySelectorAll('.save-hint').forEach(function(e){
-    if (ios) e.innerHTML = '<br>연락처 저장을 누르면 연락처 화면이 열립니다. ‘새로운 연락처 생성’만 누르면 저장돼요.';
-    else if (android) e.innerHTML = '<br>연락처 저장을 누르면 번호가 채워진 전화 앱이 열립니다. ‘연락처에 추가’를 누르고 이름 칸에 붙여넣기 하세요. (이름은 자동으로 복사돼요)';
-    else e.style.display = 'none';
   });
 
   /* 헤더: 스크롤하면 흰 배경 */
