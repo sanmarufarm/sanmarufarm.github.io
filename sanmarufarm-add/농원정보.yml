@@ -30,7 +30,7 @@
   - 문의 사항 :
 
 # 네이버 블로그를 만들면 주소를 넣으세요. 농장일기 아래에 '블로그에서 더 보기' 버튼이 생깁니다.
-블로그주소: ""
+블로그주소: "https://blog.naver.com/PostList.naver?blogId=rhrmsdud12&categoryNo=9"
 
 # 네이버 애널리틱스(방문 통계) 사이트 ID. analytics.naver.com에서 사이트를 등록하면 나오는
 # 추적 코드의 wcs_add["wa"] = "여기 글자" 부분만 붙여넣으세요.
