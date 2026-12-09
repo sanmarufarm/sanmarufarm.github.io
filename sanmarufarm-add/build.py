@@ -261,6 +261,11 @@ def main():
         shutil.rmtree(OUT)
     OUT.mkdir()
     copy_images()
+    try:   # 링크 미리보기(블로그·카톡)가 대표사진을 바로 그리도록 크기를 알려줌
+        from PIL import Image
+        ctx["og_w"], ctx["og_h"] = Image.open(OUT / "images" / first_hero).size
+    except Exception:
+        pass
     shutil.copy(ROOT / "template" / "style.css", OUT / "style.css")
     (OUT / "index.html").write_text(env.get_template("index.html").render(**ctx), encoding="utf-8")
     (OUT / "llms.txt").write_text(env.get_template("llms.txt").render(**ctx), encoding="utf-8")
